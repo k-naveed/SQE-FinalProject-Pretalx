@@ -7,6 +7,7 @@ on:
     paths:
       - 'tests/team/perf/**'
       - 'scripts/get_organiser_session.mjs'
+      - 'scripts/start.sh'
       - '.github/workflows/performance.yml'
 
 permissions:
@@ -57,6 +58,8 @@ jobs:
           done
           cat "$RUNNER_TEMP/pretalx-performance.log"
           exit 1
+      - name: Verify server restart recovery
+        run: uv run pytest -q tests/team/perf/test_recovery.py
       - name: Capture and mask an organiser session for k6
         shell: bash
         run: |
@@ -69,9 +72,10 @@ jobs:
       - name: Run four k6 workloads
         run: |
           mkdir -p reports/perf
+          chmod 777 reports/perf
           set +e
           overall=0
-          docker run --rm -v "$PWD:/work" -w /work -e BASE_URL -e SESSION_COOKIE grafana/k6:latest run -e VUS=1 -e DURATION=60s --summary-export=reports/perf/1vu-run1.json tests/team/perf/submissions-list.js; overall=$((overall | $?))
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work -e BASE_URL -e SESSION_COOKIE grafana/k6:latest run -e VUS=1 -e DURATION=60s --summary-export=reports/perf/1vu-run1.json tests/team/perf/submissions-list.js; overall=$((overall | $?))
           docker run --rm -v "$PWD:/work" -w /work -e BASE_URL -e SESSION_COOKIE grafana/k6:latest run -e VUS=1 -e DURATION=60s --summary-export=reports/perf/1vu-run2.json tests/team/perf/submissions-list.js; overall=$((overall | $?))
           docker run --rm -v "$PWD:/work" -w /work -e BASE_URL -e SESSION_COOKIE grafana/k6:latest run -e VUS=5 -e DURATION=60s --summary-export=reports/perf/5vu-run1.json tests/team/perf/submissions-list.js; overall=$((overall | $?))
           docker run --rm -v "$PWD:/work" -w /work -e BASE_URL -e SESSION_COOKIE grafana/k6:latest run -e VUS=5 -e DURATION=60s --summary-export=reports/perf/5vu-run2.json tests/team/perf/submissions-list.js; overall=$((overall | $?))
