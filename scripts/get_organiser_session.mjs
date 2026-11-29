@@ -1,6 +1,6 @@
 import { chromium } from '@playwright/test';
 
-const baseURL = process.env.BASE_URL || 'http://127.0.0.1:8000';
+const baseURL = (process.env.BASE_URL || 'http://localhost:8000').replace('127.0.0.1', 'localhost');
 const email = process.env.ORGANISER_EMAIL;
 const password = process.env.ORGANISER_PASSWORD;
 if (!email || !password) throw new Error('Organiser credentials must be provided via environment variables.');
