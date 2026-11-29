@@ -178,7 +178,7 @@ SPDX-FileContributor: Raphael Michel
                 {% endif %}
                 {% if not request.user.is_anonymous %}
                     <li class="nav-item">
-                        {% translate "User menu" as user_menu_label %}
+                        {% translate "User menu %(initials)s" as user_menu_label with initials=request.user.get_initials %}
                         {% #dropdown_menu id="user-menu" label=user_menu_label align="sw" caret="" %}
                         {% #slot trigger %}
                         {% include "common/includes/user_avatar.html" with user=request.user placeholder=True %}
