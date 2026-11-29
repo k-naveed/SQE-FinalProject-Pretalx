@@ -28,7 +28,7 @@ jobs:
           --health-timeout 3s
           --health-retries 20
     env:
-      PRETALX_DATA_DIR: ${{ runner.temp }}/pretalx-zap-data
+      PRETALX_DATA_DIR: ${{ github.workspace }}/.data/pretalx-zap-data
       PRETALX_CONFIG_FILE: ${{ github.workspace }}/scripts/pretalx.sqe.cfg
       BASE_URL: http://127.0.0.1:8000
       SPEAKER_EMAIL: speaker@sqe.test
