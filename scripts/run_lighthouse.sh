@@ -16,7 +16,7 @@ COOKIE="$(node scripts/get_organiser_session.mjs)"
 test -n "$COOKIE"
 echo "::add-mask::$COOKIE"
 
-npx --yes lighthouse@13.5.0 "$BASE_URL/orga/event/sqe-conf/submissions/" \
+npx --yes lighthouse@13.5.0 "$ORG_BASE_URL/orga/event/sqe-conf/submissions/" \
   --extra-headers="{\"Cookie\":\"pretalx_session=$COOKIE\"}" \
   "${COMMON_ARGS[@]}" \
   --output-path="$OUTPUT/organiser-after.html"
