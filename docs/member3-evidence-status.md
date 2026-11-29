@@ -28,3 +28,6 @@ Do not mark an issue fixed, retested, or closed without a corresponding fix comm
 - A PostgreSQL test failed because the test supplied an API version string longer than the model field's 12-character limit. The unsupported-version fixture now uses a shorter unknown version.
 - Ruff findings in the recovery test were corrected, and the test directory now has an explicit package marker.
 - Current reruns are in progress. Do not mark Playwright, SEC-05, ZAP, k6, Axe, Lighthouse, or recovery as passed until the resulting job conclusions and artifacts are inspected.
+
+
+- ZAP passive scan evidence has been exported and triaged in `docs/zap-passive-review.md`. Run 46286163140 produced 217 alert instances (97 Medium, 91 Low, 29 Informational); active scanning was not performed. CSP hardening and production server-header checks remain follow-up actions.
