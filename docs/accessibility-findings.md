@@ -123,3 +123,18 @@ The earlier complete usability suite reported 5 passed, 0 failed in 21.4 seconds
 The speaker workflow achieved a Lighthouse accessibility score of 100 in the recorded audits. Earlier Axe scans reported improvement from three violations to one, but the current report contains two violations. The organiser workflow still has four Axe violation categories requiring attention. The organiser Lighthouse scores are not directly comparable because the audits were performed on different pages.
 
 Results are reported as observed; unresolved issues and evidence limitations are explicitly identified.
+
+
+## 9. Original AXE-01 issue traceability
+
+The speaker submission / Markdown editor defect is tracked in [team Issue #19 (AXE-01)](https://github.com/AW2522/SQE-FinalProject-Pretalx/issues/19) and was addressed in [merged Member 3 PR #12](https://github.com/AW2522/SQE-FinalProject-Pretalx/pull/12).
+
+The historical speaker Axe evidence records three violations before the corrective work and one remaining minor `aria-allowed-role` violation afterward. The remaining node is the cloned Choices.js search input `.choices__input--cloned`; the after report records 40 passing checks. This must not be reported as zero Axe violations.
+
+The historical Lighthouse speaker report records Performance 98, Accessibility 100, Best Practices 100 and SEO 100. These scores apply to that recorded speaker-form audit, not the organiser review route.
+
+## 10. Separate current organiser Choices.js finding
+
+A later organiser submission-detail scan identified a critical `aria-required-children` violation because the selected single-choice item was inside a `role=listbox` without the required `role=option`. The validation branch adds `role=option` and `aria-selected=true` to selected single-select Choices items. This is a separate organiser-page finding, not the original speaker AXE-01 defect. A fresh Axe run is required before marking it fixed.
+
+The organiser report also identifies other distinct findings, including the native `details` element carrying `role=menu`, contrast issues, and accessible-name mismatches. They remain separately classified; the single Choices.js patch does not resolve all organiser findings.
