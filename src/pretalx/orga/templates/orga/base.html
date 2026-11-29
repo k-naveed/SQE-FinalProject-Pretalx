@@ -178,7 +178,8 @@ SPDX-FileContributor: Raphael Michel
                 {% endif %}
                 {% if not request.user.is_anonymous %}
                     <li class="nav-item">
-                        {% blocktranslate trimmed with initials=request.user.get_initials asvar user_menu_label %}User menu {{ initials }}{% endblocktranslate %}
+                        {% blocktranslate trimmed with initials=request.user.get_initials asvar user_menu_label %}User
+                            menu {{ initials }}{% endblocktranslate %}
                         {% #dropdown_menu id="user-menu" label=user_menu_label align="sw" caret="" %}
                         {% #slot trigger %}
                         {% include "common/includes/user_avatar.html" with user=request.user placeholder=True %}
