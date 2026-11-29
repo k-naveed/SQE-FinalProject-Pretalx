@@ -2,7 +2,7 @@ name: Member 3 Verification
 
 on:
   push:
-    branches: [member3-testing]
+    branches: [main, member3-testing]
   pull_request:
     branches: [main]
   workflow_dispatch:
