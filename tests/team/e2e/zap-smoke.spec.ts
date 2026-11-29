@@ -21,6 +21,6 @@ test.describe('ZAP passive smoke flows', () => {
     );
 
     expect(response?.status()).toBe(200);
-    await expect(reviewerPage.locator('textarea[name="text"]:visible').first()).toBeVisible();
+    await expect(reviewerPage.getByRole('textbox', { name: 'Review Optional' })).toBeVisible();
   });
 });
