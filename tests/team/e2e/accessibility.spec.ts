@@ -18,7 +18,7 @@ async function writeAxeReport(name: string, results: unknown): Promise<void> {
 test.describe('Accessibility: Axe WCAG 2.1 AA', () => {
   test('speaker proposal form has no Axe violations', async ({ speakerPage }) => {
     await speakerPage.goto('/sqe-conf/submit/');
-    await expect(speakerPage.locator('form')).toBeVisible();
+    await expect(speakerPage.locator('form').filter({ has: speakerPage.locator('textarea#id_abstract') })).toBeVisible();
 
     const results = await new AxeBuilder({ page: speakerPage })
       .withTags(wcagTags)
