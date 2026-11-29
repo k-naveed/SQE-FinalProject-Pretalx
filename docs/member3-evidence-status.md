@@ -7,14 +7,24 @@ This file distinguishes committed preparation from evidence that still requires 
 | GitHub labels | Setup script committed at `scripts/create_member3_labels.sh` | Run with GitHub CLI on the team repository after label-write access is available |
 | API GitHub Issues | Issue creation attempted on personal fork; GitHub reports Issues are disabled there | Enable Issues on the target repository or provide an issue-enabled project repository; create issues for confirmed findings |
 | Four API weaknesses | Current `docs/defect-register.csv` contains only WKN-API-01 through WKN-API-03 | Supply/recover the fourth finding and its evidence |
-| Axe findings | No Axe report or violation list exists in the inspected branch | Run Axe/Lighthouse and attach actual findings |
-| RCA | `docs/rca-1.md` and `docs/rca-2.md` committed | RCA-2 remains provisional until WKN-API-03 reproduction evidence is restored |
+| Axe findings | Axe WCAG 2.1 AA Playwright scans are committed; report generation is configured | Latest CI run must finish; review actual JSON violations and classify each before sign-off |
+| RCA | RCA-1 and provisional RCA-2 are committed; the API gate note records the candidate invalid state transition but does not prove WKN-API-03 | RCA-2 remains provisional until raw null/empty/length-boundary request and response evidence is captured |
 | Pareto | `reports/pareto-data.csv` records counts for the three current register entries | Generate final `reports/pareto.png` after all API and accessibility findings are logged |
-| k6 | Existing `tests/team/perf/submissions-list.js` and performance workflow are present on main | Obtain a successful four-run workflow artifact with raw JSON output |
-| Recovery | `tests/team/perf/test_recovery.py` is not present on the inspected main branch | Implement and run recovery test against the CI server lifecycle |
+| k6 | Four 1-VU/5-VU workloads executed in the earlier run; checks were 100% successful, but Docker could not write summary JSON due to bind-mount permissions | Runner-UID output permissions are now configured in both validation workflows; confirm the rerun uploads all four JSON files |
+| Recovery | Restart/recovery test and shell verification are committed on the Member 3 branches; the Python test's Ruff findings were corrected | Confirm the current CI run completes recovery and retains the log; main branch has not yet received these changes |
 | Effort log | `docs/effort-log.csv` template committed | Replace placeholders with actual dates and hours; do not estimate retrospectively |
 | Roll number | Not available in repository evidence | Member 3 must provide the correct roll number |
 
 ## Evidence integrity
 
 Do not mark an issue fixed, retested, or closed without a corresponding fix commit and passing test evidence. Do not populate missing defect counts, performance results, effort hours, or roll numbers with estimates.
+
+
+## Latest validation work (29 November 2026)
+
+- The first full Member 3 browser run recorded 13 failures. The strict multi-form assertion on the speaker page and the reviewer textarea assertion against a collapsed review form were corrected in the validation branch. The reviewer smoke test now opens the review editor before checking its textarea.
+- The earlier ZAP run completed scanner startup and report export, but its browser smoke test failed on the ambiguous form locator. The same selector/editor corrections are included in the rerun branch.
+- The four k6 workloads each reported 0% failed checks in the earlier run, but summary JSON export failed with a filesystem permission error. Both performance workflow variants now create a writable report directory and run the container as the host runner UID/GID.
+- A PostgreSQL test failed because the test supplied an API version string longer than the model field's 12-character limit. The unsupported-version fixture now uses a shorter unknown version.
+- Ruff findings in the recovery test were corrected, and the test directory now has an explicit package marker.
+- Current reruns are in progress. Do not mark Playwright, SEC-05, ZAP, k6, Axe, Lighthouse, or recovery as passed until the resulting job conclusions and artifacts are inspected.
