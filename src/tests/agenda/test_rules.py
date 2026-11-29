@@ -209,9 +209,7 @@ def test_is_widget_visible_via_agenda(published_talk_slot):
     ids=["via_flag", "no_flag"],
 )
 def test_is_widget_visible_on_private_event(flag_value, expected):
-    event = EventFactory(
-        is_public=False, feature_flags={"show_widget_if_not_public": flag_value}
-    )
+    event = EventFactory(is_public=False, feature_flags={"show_widget_if_not_public": flag_value})
 
     with scope(event=event):
         assert is_widget_visible(None, event) is expected
