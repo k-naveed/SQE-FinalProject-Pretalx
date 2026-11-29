@@ -5,7 +5,7 @@ const proxyServer = process.env.ZAP_PROXY_SERVER || 'http://127.0.0.1:8080';
 
 export default defineConfig({
   testDir: './tests/team/e2e',
-  testMatch: ['**/speaker-workflow.spec.ts', '**/organiser-workflow.spec.ts'],
+  testMatch: ['**/zap-smoke.spec.ts'],
   fullyParallel: false,
   workers: 1,
   forbidOnly: true,
