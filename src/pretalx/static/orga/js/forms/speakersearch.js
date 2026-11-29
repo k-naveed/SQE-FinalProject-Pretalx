@@ -55,6 +55,13 @@ const initSpeakerSearch = (select) => {
     let selectedProps = null
     let currentMode = null
 
+    const updateChoicesAccessibility = () => {
+        const wrapper = select.closest(".choices")
+        wrapper
+            ?.querySelectorAll(".choices__list--single .choices__item")
+            .forEach((item) => item.setAttribute("role", "option"))
+    }
+
     const classify = () => {
         const value = select.value
         const emailEntered = Boolean(emailInput?.value.trim())
@@ -178,6 +185,7 @@ const initSpeakerSearch = (select) => {
         callbackOnInit: function () {
             searchInput = this.input?.element || null
             if (searchInput) searchInput.setAttribute("role", "searchbox")
+            updateChoicesAccessibility()
         },
         callbackOnCreateTemplates: () => ({
             choice: (...args) => {
@@ -212,6 +220,12 @@ const initSpeakerSearch = (select) => {
             },
         }),
     })
+
+    const choicesWrapper = select.closest(".choices")
+    if (choicesWrapper) {
+        const observer = new MutationObserver(updateChoicesAccessibility)
+        observer.observe(choicesWrapper, { childList: true, subtree: true })
+    }
 
     const serializeEntry = (item) => {
         const entry = {
