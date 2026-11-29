@@ -32,7 +32,10 @@ test.describe('Security: role-based access control', () => {
     );
 
     expect(response?.status()).toBe(200);
-    await expect(reviewerPage.locator('#edit-review')).toBeVisible();
+    await expect(reviewerPage.locator('textarea[name="text"]')).toBeVisible();
+    await expect(
+      reviewerPage.locator('button[name="review_submit"][value="save"]')
+    ).toBeVisible();
   });
   test('SEC-05: reviewer cannot access an unassigned proposal', async ({
     reviewerPage,

@@ -1,8 +1,8 @@
 name: Member 3 Verification
 
-on:
+"on":
   push:
-    branches: [member3-testing]
+    branches: [main, member3-testing, member3-ci-validation]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -25,9 +25,9 @@ jobs:
           --health-timeout 3s
           --health-retries 20
     env:
-      PRETALX_DATA_DIR: ${{ runner.temp }}/pretalx-member3-data
+      PRETALX_DATA_DIR: ${{ github.workspace }}/.data/pretalx-member3-data
       PRETALX_CONFIG_FILE: ${{ github.workspace }}/scripts/pretalx.sqe.cfg
-      BASE_URL: http://127.0.0.1:8000
+      BASE_URL: http://localhost:8000
       SPEAKER_EMAIL: speaker@sqe.test
       SPEAKER_PASSWORD: SqeTest-2026!
       ORGANISER_EMAIL: organiser@sqe.test
@@ -66,12 +66,17 @@ jobs:
         run: npx playwright test --config=playwright.security.config.ts
       - name: Run speaker, organiser, reviewer and usability workflows
         run: npx playwright test --config=playwright.config.ts
+      - name: Run fresh Lighthouse audits
+        if: always()
+        run: bash scripts/run_lighthouse.sh
       - name: Verify server restart recovery
+        if: always()
         env:
           PRETALX_SERVER_PID_FILE: ${{ runner.temp }}/pretalx-server.pid
           PRETALX_RECOVERY_LOG: ${{ runner.temp }}/pretalx-recovery.log
         run: bash scripts/check_recovery.sh
       - name: Test defect Pareto generator
+        if: always()
         run: |
           python -m unittest discover -s tests/team/defects -p 'test_*.py' -v
           python scripts/generate_pareto.py
@@ -83,5 +88,6 @@ jobs:
           path: |
             reports/playwright/
             reports/defects/
+            reports/lighthouse/after/
             ${{ runner.temp }}/pretalx-server.log
           if-no-files-found: warn

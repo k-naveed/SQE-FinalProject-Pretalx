@@ -1,3 +1,4 @@
+// CI trigger: run the four authenticated organiser read-only k6 workloads.
 import http from 'k6/http';
 import { check } from 'k6';
 import { Rate } from 'k6/metrics';
@@ -7,7 +8,7 @@ const baseURL = (__ENV.BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const sessionCookie = __ENV.SESSION_COOKIE;
 const vus = Number(__ENV.VUS || 1);
 const duration = __ENV.DURATION || '60s';
-const cookieName = __ENV.SESSION_COOKIE_NAME || 'sessionid';
+const cookieName = __ENV.SESSION_COOKIE_NAME || 'pretalx_session';
 
 if (!sessionCookie) {
   throw new Error('Set SESSION_COOKIE to an authenticated organiser session cookie; do not hard-code credentials.');

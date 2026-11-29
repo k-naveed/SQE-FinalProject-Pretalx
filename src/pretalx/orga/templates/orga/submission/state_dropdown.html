@@ -5,11 +5,11 @@ SPDX-License-Identifier: AGPL-3.0-only WITH LicenseRef-Pretalx-AGPL-3.0-Terms
 
 {% load i18n %}
 
-<details class="dropdown submission-state-dropdown" aria-haspopup="menu" role="menu">
-    <summary class="btn">
+<details class="dropdown submission-state-dropdown">
+    <summary class="btn" aria-haspopup="menu">
         {% include "cfp/event/fragment_state.html" with state=submission.state pending_state=submission.pending_state as_badge=True with_pending=True with_caret=True %}
     </summary>
-    <div class="dropdown-content dropdown-content-sw submission-dropdown-menu">
+    <div class="dropdown-content dropdown-content-sw submission-dropdown-menu" role="menu">
         {% if submission.state != "submitted" or submission.pending_state %}
             <a
                 class="dropdown-item submission-state-submitted"

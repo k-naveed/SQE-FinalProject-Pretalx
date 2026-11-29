@@ -100,3 +100,83 @@ jobs:
         run: just test-coverage -n auto -p no:sugar
         env:
           PRETALX_CONFIG_FILE: 'src/tests/ci_${{ matrix.database }}.cfg'
+
+
+  member3-e2e:
+    name: Member 3 Playwright, SEC-05, Axe and recovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      PRETALX_DATA_DIR: ${{ github.workspace }}/.data/pretalx-member3-data
+      PRETALX_CONFIG_FILE: ${{ github.workspace }}/scripts/pretalx.sqe.cfg
+      BASE_URL: http://localhost:8000
+      SPEAKER_EMAIL: speaker@sqe.test
+      SPEAKER_PASSWORD: SqeTest-2026!
+      ORGANISER_EMAIL: organiser@sqe.test
+      ORGANISER_PASSWORD: SqeTest-2026!
+      REVIEWER_EMAIL: reviewer@sqe.test
+      REVIEWER_PASSWORD: SqeTest-2026!
+      ADMIN_EMAIL: admin@sqe.test
+      ADMIN_PASSWORD: SqeTest-2026!
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'latest'
+      - uses: astral-sh/setup-uv@v7
+      - name: Install just
+        run: uv tool install rust-just
+      - name: Install application and frontend dependencies
+        run: just install --extra dev && uv pip install Faker && just install-npm && npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Seed isolated synthetic event and accounts
+        run: bash scripts/seed.sh
+      - name: Start Pretalx
+        run: |
+          bash scripts/start.sh > "$RUNNER_TEMP/pretalx-server.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/pretalx-server.pid"
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "$BASE_URL/sqe-conf/" >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/pretalx-server.log"
+          exit 1
+      - name: Run SEC-05 and role-access Playwright tests
+        run: npx playwright test --config=playwright.security.config.ts
+      - name: Run speaker, organiser, reviewer and Axe workflows
+        run: npx playwright test --config=playwright.config.ts
+      - name: Verify server restart recovery
+        env:
+          PRETALX_SERVER_PID_FILE: ${{ runner.temp }}/pretalx-server.pid
+          PRETALX_RECOVERY_LOG: ${{ runner.temp }}/pretalx-recovery.log
+        run: bash scripts/check_recovery.sh
+      - name: Verify defect Pareto generator
+        run: |
+          python -m unittest discover -s tests/team/defects -p 'test_*.py' -v
+          python scripts/generate_pareto.py
+      - name: Upload Playwright, Axe, recovery and defect evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: member3-e2e-axe-recovery-evidence
+          path: |
+            reports/playwright/
+            reports/axe/after/
+            reports/defects/
+            ${{ runner.temp }}/pretalx-server.log
+            ${{ runner.temp }}/pretalx-recovery.log
+          if-no-files-found: warn

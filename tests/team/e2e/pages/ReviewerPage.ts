@@ -19,7 +19,7 @@ export class ReviewerPage {
     this.scoreMaybe = page.locator('input[name="score_1"][value="2"]');
     this.scoreYes = page.locator('input[name="score_1"][value="3"]');
 
-    this.reviewText = page.locator('textarea[name="text"]');
+    this.reviewText = page.getByRole('textbox', { name: 'Review Optional' });
 
     this.saveButton = page.locator(
       'button[name="review_submit"][value="save"]'
