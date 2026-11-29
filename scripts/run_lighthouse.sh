@@ -4,6 +4,7 @@ set -euo pipefail
 
 BASE_URL="${BASE_URL:-http://127.0.0.1:8000}"
 OUTPUT="reports/lighthouse/after"
+ORG_BASE_URL="${BASE_URL/127.0.0.1/localhost}"
 mkdir -p "$OUTPUT"
 
 CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")"
