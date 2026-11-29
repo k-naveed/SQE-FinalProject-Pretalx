@@ -6,8 +6,6 @@ test.describe('Reviewer workflow', () => {
     const reviewer = new ReviewerPage(reviewerPage);
 
     await reviewer.goto('AZQBYH');
-    await reviewerPage.locator('#edit-review').click();
-
     await expect(reviewerPage.locator('label[for="id_score_1_1"]')).toBeVisible();
     await expect(reviewerPage.locator('label[for="id_score_1_2"]')).toBeVisible();
     await expect(reviewerPage.locator('label[for="id_score_1_3"]')).toBeVisible();
