@@ -66,6 +66,8 @@ jobs:
         run: npx playwright test --config=playwright.security.config.ts
       - name: Run speaker, organiser, reviewer and usability workflows
         run: npx playwright test --config=playwright.config.ts
+      - name: Run fresh Lighthouse audits
+        run: bash scripts/run_lighthouse.sh
       - name: Verify server restart recovery
         env:
           PRETALX_SERVER_PID_FILE: ${{ runner.temp }}/pretalx-server.pid
@@ -83,5 +85,6 @@ jobs:
           path: |
             reports/playwright/
             reports/defects/
+            reports/lighthouse/after/
             ${{ runner.temp }}/pretalx-server.log
           if-no-files-found: warn
