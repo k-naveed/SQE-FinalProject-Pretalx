@@ -13,7 +13,7 @@ try {
   await page.locator('input[name="login_password"]').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
   await page.locator('input[name="login_email"]').waitFor({ state: 'hidden', timeout: 15000 });
-  const cookie = (await context.cookies(baseURL)).find((item) => item.name === 'sessionid');
+  const cookie = (await context.cookies()).find((item) => item.name === 'sessionid');
   if (!cookie?.value) throw new Error('Authenticated session cookie was not issued.');
   process.stdout.write(cookie.value);
   await context.close();
