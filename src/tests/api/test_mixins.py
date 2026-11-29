@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 The Pretalx project contributors
 # SPDX-License-Identifier: AGPL-3.0-only WITH LicenseRef-Pretalx-AGPL-3.0-Terms
-
 import pytest
 from rest_framework.exceptions import APIException
 
