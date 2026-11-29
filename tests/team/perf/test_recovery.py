@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import time
 import urllib.error
@@ -14,13 +15,15 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def _is_ready(url: str) -> bool:
     try:
-        with urllib.request.urlopen(url, timeout=2) as response:
+        with urllib.request.urlopen(url, timeout=2) as response:  # noqa: S310 -- CI URL is supplied by the controlled test environment.
             return response.status == 200
     except (OSError, urllib.error.URLError):
         return False
 
 
-def _wait_until_ready(process: subprocess.Popen[str], url: str, timeout: int = 60) -> None:
+def _wait_until_ready(
+    process: subprocess.Popen[str], url: str, timeout: int = 60
+) -> None:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if process.poll() is not None:
@@ -37,8 +40,11 @@ def _start_server(port: int, log_file: Path) -> subprocess.Popen[str]:
     env = os.environ.copy()
     env["PORT"] = str(port)
     log_handle = log_file.open("w", encoding="utf-8")
+    bash = shutil.which("bash")
+    if bash is None:
+        raise RuntimeError("bash is required to run the recovery test.")
     process = subprocess.Popen(
-        ["bash", "scripts/start.sh"],
+        [bash, "scripts/start.sh"],
         cwd=ROOT,
         env=env,
         stdout=log_handle,
@@ -76,6 +82,7 @@ def test_pretalx_recovers_after_server_restart(tmp_path: Path) -> None:
     second = _start_server(port, second_log)
     try:
         _wait_until_ready(second, url)
-        assert _is_ready(url), "Pretalx did not remain available after restart."
+        if not _is_ready(url):
+            raise AssertionError("Pretalx did not remain available after restart.")
     finally:
         _stop_server(second)
