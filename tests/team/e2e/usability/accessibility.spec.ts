@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/roles';
 import AxeBuilder from '@axe-core/playwright';
 import { Page } from '@playwright/test';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { SubmissionPage } from '../pages/SubmissionPage';
 
 async function saveAxeReport(page: Page, filename: string) {
@@ -20,6 +20,7 @@ async function saveAxeReport(page: Page, filename: string) {
     incomplete: results.incomplete.length,
   };
 
+  mkdirSync('reports/axe/after', { recursive: true });
   writeFileSync(
     `reports/axe/after/${filename}`,
     JSON.stringify(report, null, 2)
