@@ -5,7 +5,7 @@ test.describe('ZAP passive smoke flows', () => {
     const response = await speakerPage.goto('/sqe-conf/submit/');
 
     expect(response?.status()).toBe(200);
-    await expect(speakerPage.locator('form')).toBeVisible();
+    await expect(speakerPage.locator('form').filter({ has: speakerPage.locator('textarea#id_abstract') })).toBeVisible();
   });
 
   test('organiser submission list loads', async ({ organiserPage }) => {
@@ -21,6 +21,6 @@ test.describe('ZAP passive smoke flows', () => {
     );
 
     expect(response?.status()).toBe(200);
-    await expect(reviewerPage.locator('textarea[name="text"]')).toBeVisible();
+    await expect(reviewerPage.locator('textarea[name="text"]:visible').first()).toBeVisible();
   });
 });
