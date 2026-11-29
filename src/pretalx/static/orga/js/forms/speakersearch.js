@@ -51,6 +51,7 @@ const initSpeakerSearch = (select) => {
 
     if (nameWrapper) nameWrapper.classList.add("d-none")
 
+    let searchInput = null
     let selectedProps = null
     let currentMode = null
 
@@ -174,6 +175,10 @@ const initSpeakerSearch = (select) => {
         removeItemLabelText: "×",
         removeItemIconText: "×",
         maxItemText: "",
+        callbackOnInit: function () {
+            searchInput = this.input?.element || null
+            if (searchInput) searchInput.setAttribute("role", "searchbox")
+        },
         callbackOnCreateTemplates: () => ({
             choice: (...args) => {
                 const element = Choices.defaults.templates.choice(...args)
@@ -207,7 +212,6 @@ const initSpeakerSearch = (select) => {
             },
         }),
     })
-    const searchInput = select.parentElement.parentElement.querySelector("input")
 
     const serializeEntry = (item) => {
         const entry = {
