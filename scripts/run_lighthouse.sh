@@ -16,6 +16,6 @@ test -n "$COOKIE"
 echo "::add-mask::$COOKIE"
 
 npx --yes lighthouse@13.5.0 "$BASE_URL/orga/event/sqe-conf/submissions/" \
-  --extra-headers="{\"Cookie\":\"sessionid=$COOKIE\"}" \
+  --extra-headers="{\"Cookie\":\"pretalx_session=$COOKIE\"}" \
   "${COMMON_ARGS[@]}" \
   --output-path="$OUTPUT/organiser-after.html"
