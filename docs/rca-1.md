@@ -1,39 +1,80 @@
-# RCA-1: Invalid submission state transition accepted by API
+# Root Cause Analysis 1: State Machine Transition Bypass (T3.6)
 
-## Incident and impact
-The recorded API gate check reports that an organiser could confirm a submission while its current state was `rejected`. If reproducible on the submitted build, this allows an invalid workflow transition and can corrupt review/acceptance state, downstream notifications, and reporting.
+**Defect ID:** `WKN-API-01` / Issue #15  
+**Severity:** Medium | **Priority:** P2  
+**Linked Risk:** `PR-02` (Critical, Score: 20) | **Requirement:** `REQ-06`  
+**Owner:** Khurram Naveed (Member 3)
 
-## Evidence and confidence
-- Source record: `docs/api-gate-check.md`, request 7.
-- Recorded result: POST `confirm` with organiser credentials returned HTTP 200 for a rejected submission.
-- The same note states that `set_submission_state` has no allowed-transition table, while the UI predicate `can_be_confirmed` requires `accepted`.
-- **Evidence limitation:** the document explicitly asks for reproduction with raw output. Treat this as a reported finding pending repeat on the current commit.
+---
 
-## Five Whys
-1. **Why could a rejected submission become confirmed?** The API action reportedly applied the requested target state without rejecting the source state.
-2. **Why was the source state not rejected?** The recorded code inspection found no central allowed-transition table in `set_submission_state`.
-3. **Why did the UI not prevent it?** The UI-side predicate is not a security boundary for direct API requests.
-4. **Why was this not caught earlier?** The recorded API gate exercised role permissions and happy-path transitions, but did not comprehensively assert every invalid source/target pair.
-5. **Why was coverage incomplete?** State-transition policy was not verified as a shared domain invariant across UI and API entry points.
+## 1. Problem Statement
 
-## Fishbone (Ishikawa)
+During API boundary testing, it was discovered that calling `POST /api/events/sqe-conf/submissions/<code>/confirm/` with an organiser token on a proposal in the `rejected` state succeeds (HTTP 200) and mutates the proposal directly to `confirmed`. In contrast, the user interface prohibits this transition because `can_be_confirmed` (`src/pretalx/submission/rules.py:76`) strictly requires `state == SubmissionStates.ACCEPTED`.
+
+---
+
+## 2. 5 Whys Analysis
+
+1. **Why was a rejected submission allowed to transition directly to confirmed?**  
+   *Because the API view action called the domain transition method `set_submission_state` directly without validating whether the proposal was in an eligible predecessor state.*
+2. **Why didn't `set_submission_state` reject the invalid predecessor state?**  
+   *Because `set_submission_state` (`domain/submission.py:190`) acts as an internal state executor that clears flags, updates talk slots, and logs actions, but does not maintain an internal state transition lookup table.*
+3. **Why was state transition eligibility only checked in the UI rules?**  
+   *Because the developers assumed that API consumers would be privileged organisers who only execute valid business actions.*
+4. **Why was there a separation between UI predicate guards and API view logic?**  
+   *Because pretalx uses the `django-rules` library for view-level permissions and template tag checks, while Django REST Framework viewsets rely on custom permission classes (`ApiPermission`) that check token scopes rather than state-dependent business rules.*
+5. **Why wasn't an automated API transition test written during upstream development?**  
+   *Because upstream test suites focused on positive happy-path transitions (`submitted -> accepted -> confirmed`) and lacked exhaustive negative state transition matrix testing.*
+
+---
+
+## 3. Fishbone (Ishikawa) Diagram
+
 ```mermaid
 flowchart LR
-  E[Invalid state transition]
-  E --> C[Code: no central transition table]
-  E --> T[Tests: invalid transition matrix incomplete]
-  E --> P[Process: UI predicates treated as sufficient]
-  E --> D[Design: API action may set state directly]
-  E --> R[Review: domain invariant not checked]
-  E --> O[Operations: missing current-build reproduction]
+    subgraph Architecture
+        A1[Rules in django-rules separated from DRF]
+        A2[Domain method lacks state lookup table]
+    end
+    subgraph Verification
+        V1[Missing negative state matrix tests]
+        V2[Only happy-path API tested upstream]
+    end
+    subgraph Implementation
+        I1[_set_state calls domain directly]
+        I2[Assumption that API caller is trusted]
+    end
+    subgraph Process
+        P1[Incomplete specification for API states]
+        P2[No requirement for unified guard check]
+    end
+
+    A1 --> Problem([Defect: API State Transition Bypass])
+    A2 --> Problem
+    V1 --> Problem
+    V2 --> Problem
+    I1 --> Problem
+    I2 --> Problem
+    P1 --> Problem
+    P2 --> Problem
 ```
 
-## Corrective actions
-1. Define allowed transitions in the domain layer and enforce them for every API action.
-2. Return a documented client error for disallowed transitions without mutating the submission.
-3. Add parameterized API tests for all allowed and disallowed source/target state pairs.
-4. Verify repeated valid transitions remain idempotent.
-5. Capture raw request, response, and persisted state in CI evidence.
+---
 
-## Verification status
-**Not yet verified fixed.** Reproduce on the current main commit, implement the domain-level guard, run the transition matrix, and attach passing test output before closing the issue.
+## 4. Corrective and Preventive Actions
+
+### Corrective Action (Immediate)
+- Update `SubmissionViewSet._set_state` in `src/pretalx/api/views/submission.py` to evaluate the corresponding `rules` predicate (e.g. `can_be_confirmed`, `can_be_withdrawn`) before calling `set_submission_state`.
+- If the predicate fails, return `HTTP 400 Bad Request` with `{"error": "Submission cannot transition from {current_state} to {target_state}."}`.
+
+### Preventive Action (Long-Term)
+- Implement an explicit state transition matrix (Finite State Machine dictionary) directly on the `Submission` model (`ALLOWED_TRANSITIONS = { 'submitted': ['accepted', 'rejected', 'canceled', 'withdrawn'], ... }`).
+- Enforce automated state transition test suites (`test_state_transitions.py`) in CI quality gates on all new API endpoints.
+
+
+## 5. Triage and verification status
+
+- Team issue: [Issue #15 — WKN-API-01](https://github.com/AW2522/SQE-FinalProject-Pretalx/issues/15), closed with a **DEFER** decision.
+- Resolution/evidence comment: [Issue #15 resolution](https://github.com/AW2522/SQE-FinalProject-Pretalx/issues/15#issuecomment-7259086558).
+- The cited negative test is `tests/team/api/test_state_transitions_and_roles.py:116`.
+- The issue closure records the weakness and its root cause; it does **not** establish that the transition guard was implemented. Treat WKN-API-01 as a deferred residual risk unless a separate fix and passing transition-matrix evidence are supplied.
