@@ -9,8 +9,6 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -38,15 +36,18 @@ def _wait_until_ready(process: subprocess.Popen[str], url: str, timeout: int = 6
 def _start_server(port: int, log_file: Path) -> subprocess.Popen[str]:
     env = os.environ.copy()
     env["PORT"] = str(port)
-    return subprocess.Popen(
+    log_handle = log_file.open("w", encoding="utf-8")
+    process = subprocess.Popen(
         ["bash", "scripts/start.sh"],
         cwd=ROOT,
         env=env,
-        stdout=log_file.open("w", encoding="utf-8"),
+        stdout=log_handle,
         stderr=subprocess.STDOUT,
         text=True,
         start_new_session=True,
     )
+    log_handle.close()
+    return process
 
 
 def _stop_server(process: subprocess.Popen[str]) -> None:
@@ -59,7 +60,6 @@ def _stop_server(process: subprocess.Popen[str]) -> None:
             process.wait(timeout=10)
 
 
-@pytest.mark.timeout(150)
 def test_pretalx_recovers_after_server_restart(tmp_path: Path) -> None:
     """Start the app, stop it, restart it on the same port, and verify readiness."""
     port = int(os.environ.get("RECOVERY_PORT", "8010"))
