@@ -4,14 +4,14 @@
 import pytest
 from rest_framework.exceptions import APIException
 
-from pretalx.api.views.mixins import ApiVersionException
+from pretalx.api.views.mixins import ApiVersionException, PretalxViewSetMixin
 
 
 pytestmark = pytest.mark.unit
 
 
 def test_api_version_wraps_api_exception(monkeypatch):
-    view = __import__("pretalx.api.views.mixins", fromlist=["PretalxViewSetMixin"]).PretalxViewSetMixin()
+    view = PretalxViewSetMixin()
     view.request = object()
 
     def raise_api_exception(_request):
