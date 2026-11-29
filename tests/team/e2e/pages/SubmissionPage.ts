@@ -104,6 +104,15 @@ export class SubmissionPage {
   }
 
   async submitNewProposal(): Promise<void> {
+    if (await this.biographyInput.isVisible()) {
+      const biography = await this.biographyInput.inputValue();
+      if (!biography.trim()) {
+        await this.biographyInput.fill(
+          'Automated test speaker biography for proposal submission.'
+        );
+      }
+    }
+
     await this.finalSubmitButton.click();
   }
 
