@@ -22,12 +22,12 @@ Do not mark an issue fixed, retested, or closed without a corresponding fix comm
 
 ## Latest validation work (29 November 2026)
 
-- The first full Member 3 browser run recorded 13 failures. The strict multi-form assertion on the speaker page and the reviewer textarea assertion against a collapsed review form were corrected in the validation branch. The reviewer smoke test now opens the review editor before checking its textarea.
-- The earlier ZAP run completed scanner startup and report export, but its browser smoke test failed on the ambiguous form locator. The same selector/editor corrections are included in the rerun branch.
+- The first full Member 3 browser run recorded 13 failures. The strict multi-form assertion on the speaker page and the reviewer form selector were corrected. The latest ZAP Playwright smoke workflow completed successfully.
+- The latest ZAP run (46286578693) completed the passive scan, Playwright smoke tests, and report export. See `docs/zap-passive-review.md` and the linked workflow artifact.
 - The four k6 workloads each reported 0% failed checks in the earlier run, but summary JSON export failed with a filesystem permission error. Both performance workflow variants now create a writable report directory and run the container as the host runner UID/GID.
 - A PostgreSQL test failed because the test supplied an API version string longer than the model field's 12-character limit. The unsupported-version fixture now uses a shorter unknown version.
 - Ruff findings in the recovery test were corrected, and the test directory now has an explicit package marker.
-- Current reruns are in progress. Do not mark Playwright, SEC-05, ZAP, k6, Axe, Lighthouse, or recovery as passed until the resulting job conclusions and artifacts are inspected.
+- SEC-05 role/API security tests passed in the latest Member 3 verification job before the workflow tests. The latest ZAP passive scan and its Playwright smoke checks passed. Full Playwright/usability, k6, Axe, Lighthouse, recovery, and PostgreSQL/SQLite suite conclusions still require final job results and artifact review.
 
 
 - ZAP passive scan evidence has been exported and triaged in `docs/zap-passive-review.md`. Run 46286163140 produced 217 alert instances (97 Medium, 91 Low, 29 Informational); active scanning was not performed. CSP hardening and production server-header checks remain follow-up actions.
