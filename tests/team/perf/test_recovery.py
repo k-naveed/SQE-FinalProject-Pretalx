@@ -33,7 +33,9 @@ def _wait_until_ready(
         if _is_ready(url):
             return
         time.sleep(1)
-    raise AssertionError(f"Recovery server did not become ready at {url} within {timeout}s.")
+    raise AssertionError(
+        f"Recovery server did not become ready at {url} within {timeout}s."
+    )
 
 
 def _start_server(port: int, log_file: Path) -> subprocess.Popen[str]:
@@ -43,7 +45,7 @@ def _start_server(port: int, log_file: Path) -> subprocess.Popen[str]:
     bash = shutil.which("bash")
     if bash is None:
         raise RuntimeError("bash is required to run the recovery test.")
-    process = subprocess.Popen(
+    process = subprocess.Popen(  # noqa: S603 -- fixed repository script; bash is resolved from the trusted runner PATH.
         [bash, "scripts/start.sh"],
         cwd=ROOT,
         env=env,
