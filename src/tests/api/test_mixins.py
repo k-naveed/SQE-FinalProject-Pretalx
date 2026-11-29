@@ -7,7 +7,6 @@ from rest_framework.exceptions import APIException
 from pretalx.api.views import mixins
 from pretalx.api.views.mixins import ApiVersionException
 
-
 pytestmark = pytest.mark.unit
 
 
@@ -18,9 +17,7 @@ def test_api_version_wraps_api_exception(monkeypatch):
     def raise_api_exception(_request):
         raise APIException(detail="unsupported API version")
 
-    monkeypatch.setattr(
-        mixins, "get_api_version_from_request", raise_api_exception
-    )
+    monkeypatch.setattr(mixins, "get_api_version_from_request", raise_api_exception)
 
     with pytest.raises(ApiVersionException) as exc_info:
         _ = view.api_version
