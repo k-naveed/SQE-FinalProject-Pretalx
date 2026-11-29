@@ -1,13 +1,11 @@
 # SPDX-FileCopyrightText: 2026 The Pretalx project contributors
 # SPDX-License-Identifier: AGPL-3.0-only WITH LicenseRef-Pretalx-AGPL-3.0-Terms
-import pytest
-from rest_framework.exceptions import APIException
-
-
-pytestmark = pytest.mark.unit
 
 
 def test_api_version_wraps_api_exception(monkeypatch):
+    import pytest  # noqa: PLC0415
+    from rest_framework.exceptions import APIException  # noqa: PLC0415
+
     mixins = pytest.importorskip("pretalx.api.views.mixins")
     view = mixins.PretalxViewSetMixin()
     view.request = object()
