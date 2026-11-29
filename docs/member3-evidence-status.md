@@ -7,7 +7,7 @@ This file distinguishes committed preparation from evidence that still requires 
 | GitHub labels | Setup script committed at `scripts/create_member3_labels.sh` | Run with GitHub CLI on the team repository after label-write access is available |
 | API GitHub Issues | Issue creation attempted on personal fork; GitHub reports Issues are disabled there | Enable Issues on the target repository or provide an issue-enabled project repository; create issues for confirmed findings |
 | Four API weaknesses | Current `docs/defect-register.csv` contains only WKN-API-01 through WKN-API-03 | Supply/recover the fourth finding and its evidence |
-| Axe findings | Axe WCAG 2.1 AA Playwright scans are committed; report generation is configured | Latest CI run must finish; review actual JSON violations and classify each before sign-off |
+| Axe findings | Axe WCAG 2.1 AA Playwright scans are committed; report generation is configured | Axe scan execution is part of the full Playwright workflow; inspect the latest artifact for real violations and classify each before sign-off |
 | RCA | RCA-1 and provisional RCA-2 are committed; the API gate note records the candidate invalid state transition but does not prove WKN-API-03 | RCA-2 remains provisional until raw null/empty/length-boundary request and response evidence is captured |
 | Pareto | `reports/pareto-data.csv` records counts for the three current register entries | Generate final `reports/pareto.png` after all API and accessibility findings are logged |
 | k6 | Four 1-VU/5-VU workloads executed in the earlier run; checks were 100% successful, but Docker could not write summary JSON due to bind-mount permissions | Runner-UID output permissions are now configured in both validation workflows; confirm the rerun uploads all four JSON files |
@@ -27,7 +27,7 @@ Do not mark an issue fixed, retested, or closed without a corresponding fix comm
 - The four k6 workloads each reported 0% failed checks in the earlier run, but summary JSON export failed with a filesystem permission error. Both performance workflow variants now create a writable report directory and run the container as the host runner UID/GID.
 - A PostgreSQL test failed because the test supplied an API version string longer than the model field's 12-character limit. The unsupported-version fixture now uses a shorter unknown version.
 - Ruff findings in the recovery test were corrected, and the test directory now has an explicit package marker.
-- SEC-05 role/API security tests passed in the latest Member 3 verification job before the workflow tests. The latest ZAP passive scan and its Playwright smoke checks passed. Full Playwright/usability, k6, Axe, Lighthouse, recovery, and PostgreSQL/SQLite suite conclusions still require final job results and artifact review.
+- SEC-05 role/API security tests passed in Member 3 verification run 46286578691. The ZAP passive scan and ZAP Playwright smoke tests passed in run 46286578693. Lighthouse audits, server restart recovery, and the Pareto generator also completed successfully in run 46286578691. The full speaker/organiser/usability Playwright suite failed and needs its artifact reviewed; the four-run k6 workflow and full SQLite/PostgreSQL matrix are still running.
 
 
 - ZAP passive scan evidence has been exported and triaged in `docs/zap-passive-review.md`. Run 46286163140 produced 217 alert instances (97 Medium, 91 Low, 29 Informational); active scanning was not performed. CSP hardening and production server-header checks remain follow-up actions.
