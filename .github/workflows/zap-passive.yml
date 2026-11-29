@@ -30,7 +30,7 @@ jobs:
     env:
       PRETALX_DATA_DIR: ${{ github.workspace }}/.data/pretalx-zap-data
       PRETALX_CONFIG_FILE: ${{ github.workspace }}/scripts/pretalx.sqe.cfg
-      BASE_URL: http://127.0.0.1:8000
+      BASE_URL: http://localhost:8000
       SPEAKER_EMAIL: speaker@sqe.test
       SPEAKER_PASSWORD: SqeTest-2026!
       ORGANISER_EMAIL: organiser@sqe.test
@@ -41,7 +41,7 @@ jobs:
       ADMIN_PASSWORD: SqeTest-2026!
       ZAP_API_KEY: ${{ secrets.ZAP_API_KEY || 'ci-zap-passive-key' }}
       ZAP_PROXY_SERVER: http://127.0.0.1:8080
-      ZAP_TARGET: http://127.0.0.1:8000
+      ZAP_TARGET: http://localhost:8000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
