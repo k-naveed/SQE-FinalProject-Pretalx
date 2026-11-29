@@ -1,6 +1,6 @@
 name: Member 3 Verification
 
-on:
+"on":
   push:
     branches: [main, member3-testing]
   pull_request:
