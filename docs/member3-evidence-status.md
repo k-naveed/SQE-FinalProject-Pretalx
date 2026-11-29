@@ -31,3 +31,6 @@ Do not mark an issue fixed, retested, or closed without a corresponding fix comm
 
 
 - ZAP passive scan evidence has been exported and triaged in `docs/zap-passive-review.md`. Latest passing run 46286578693 produced 218 alert instances (97 Medium, 91 Low, 30 Informational); active scanning was not performed. CSP hardening and production server-header checks remain follow-up actions.
+
+- Playwright failure analysis from artifact 15320406926 found that the profile step requires a biography; the test helper now fills a deterministic biography before submitting. Reviewer-page tests now target the accessible “Review Optional” textbox and no longer click a nonexistent edit control.
+- Axe reported one critical `aria-required-children` violation in the single-select Choices.js widget: the selected item was inside a `role=listbox` without `role=option`. The validation branch now adds `role=option` and `aria-selected=true` to selected single-select items. This product fix still needs a fresh passing Axe rerun.
