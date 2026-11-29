@@ -164,6 +164,10 @@ const initSelect = (element) => {
                 removeItemButton,
             )
             setDecodedLabel(originalResult, choice.label)
+            if (!element.multiple) {
+                originalResult.setAttribute("role", "option")
+                originalResult.setAttribute("aria-selected", "true")
+            }
             if (
                 choice.element?.dataset.color &&
                 choice.element.dataset.color.length > 0
