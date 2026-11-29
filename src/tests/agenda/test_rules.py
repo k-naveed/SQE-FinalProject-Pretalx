@@ -268,7 +268,9 @@ def test_is_submission_visible_via_widget_with_current_slot(published_talk_slot)
 
 @pytest.mark.django_db
 def test_is_submission_visible_via_widget_without_visible_widget_or_slot():
-    event = EventFactory(is_public=False, feature_flags={"show_widget_if_not_public": False})
+    event = EventFactory(
+        is_public=False, feature_flags={"show_widget_if_not_public": False}
+    )
     submission = SubmissionFactory(event=event)
 
     with scope(event=event):
